@@ -3,7 +3,7 @@
 > Goal: turn the private "device sync kit" (laptop ⇄ phone ⇄ cloud Claude Code sessions, with git as the
 > only shared memory) into an open-source tool anyone can add to **any project with one command**.
 
-**Status:** Draft plan · **Date:** 2026-12-05 · **Repo:** `parampatel07/continuum`
+**Status:** Plan, decisions 0001–0004 accepted · **Date:** 2026-12-05 · **Repo:** `parampatel07/continuum`
 
 ---
 
@@ -42,6 +42,11 @@ project's `.claude/settings.json`, so cloud and phone sessions load the plugin a
 Why A first: the plugin path depends on cloud sessions fetching the plugin, which is harder to support. A vendored
 copy has no moving parts. Add B once A is stable.
 
+**Windows (PowerShell), also in v1.0** ([decision 0004](docs/decisions/0004-powershell-support.md)):
+```powershell
+irm https://raw.githubusercontent.com/parampatel07/continuum/main/install.ps1 | iex
+```
+
 Optional later: `npx continuum init` (only if users ask for it; it adds Node as a dependency).
 
 ## 3. What the installer must do (and never do)
@@ -78,7 +83,7 @@ The kit works for you; strangers will hit edge cases. Fix these first:
 | 5 | Kill switch: `CONTINUUM_DISABLE=1` env var skips both hooks | Easy way out when debugging |
 | 6 | Push retry with backoff (cloud networks drop) | Matches what cloud sessions need |
 | 7 | Remove KittyChat-specific text; make the `CLAUDE.md` block generic with placeholders | Public template |
-| 8 | Windows: test under Git Bash; document WSL. (PowerShell port only if asked) | Claude Code on Windows runs hooks through Git Bash |
+| 8 | Windows: `install.ps1` + PowerShell hooks (`shell: "powershell"` in config); bash stays the default because `settings.json` is shared with Linux cloud sessions. See [0004](docs/decisions/0004-powershell-support.md) | Windows users without bash |
 | 9 | Cloud branches: start hook reports when the session is on a `claude/...` branch and `/handoff` writes the branch into `PROGRESS.md` (already in the kit, keep it) | Laptop needs to know what to merge |
 | 10 | Optional `/sync-status` command: shows branch, ahead/behind, dirty files, last handoff | Quick check from the phone |
 
@@ -88,10 +93,12 @@ The kit works for you; strangers will hit edge cases. Fix these first:
 continuum/
 ├── README.md                 # pitch, 30-second GIF, one-command install, how it works
 ├── LICENSE                   # MIT
-├── install.sh                # the one-command installer
+├── install.sh                # the one-command installer (macOS/Linux/Git Bash)
+├── install.ps1               # the one-command installer (Windows PowerShell)
 ├── template/                 # exact files copied into user projects
 │   ├── .claude/hooks/sync-start.sh
 │   ├── .claude/hooks/sync-end.sh
+│   ├── .claude/hooks/sync-start.ps1, sync-end.ps1
 │   ├── .claude/commands/{handoff,decide,sync-status}.md
 │   ├── .claude/continuum.json
 │   ├── PROGRESS.md
@@ -114,7 +121,7 @@ continuum/
   uncommitted changes → pull skipped; secret file → refused; protected branch → no auto-push.
 - **Installer:** fresh repo, repo with existing `settings.json` / `CLAUDE.md` / hooks, re-run (idempotent),
   `--uninstall` leaves the repo as before (except user content).
-- **CI:** shellcheck + bats on Linux and macOS; Windows Git Bash job.
+- **CI:** shellcheck + bats on Linux and macOS; Windows job runs the same cases with Pester against the PowerShell hooks and `install.ps1`.
 - **Manual end-to-end (before each release):** install in a test repo → laptop session → phone/web session →
   back to laptop; confirm state carries over.
 
@@ -147,18 +154,19 @@ continuum/
 | Milestone | Contents | Done when |
 |---|---|---|
 | **M0 — Repo setup** | LICENSE, README skeleton, layout, CI with shellcheck | CI green on empty tests |
-| **M1 — Hardened engine** | Section 4 items 1–7 in the hooks + bats tests | All hook tests pass on Linux + macOS |
-| **M2 — Installer** | `install.sh` with merge, flags, idempotency, uninstall + tests | Installs cleanly into 5 kinds of repos |
+| **M1 — Hardened engine** | Section 4 items 1–7 in the bash hooks, then the PowerShell port + tests | Same test cases pass on Linux, macOS, Windows |
+| **M2 — Installer** | `install.sh` and `install.ps1` with merge, flags, idempotency, uninstall + tests | Installs cleanly into 5 kinds of repos on each OS |
 | **M3 — Docs + dogfood** | README, docs/, GIF; migrate KittyChat to it | 1 week of real laptop⇄phone use with no manual fixes |
 | **M4 — v1.0.0 release** | Tag, release notes, launch posts | Public |
 | **M5 — Plugin (v1.1)** | `plugin/`, marketplace.json, `/continuum:init`, cloud auto-enable | Works in a fresh cloud session with only the plugin |
 
-## 11. Decisions needed from you
+## 11. Decisions
 
-1. **Name:** keep "Continuum"? (Check name clashes on GitHub/npm before launch.)
-2. **License:** MIT (recommended, simplest) or Apache-2.0?
-3. **Auto-commit fallback on by default?** Recommended: on, but never auto-push to `main`/`master` unless allowed in config.
-4. **Plugin in v1.0 or v1.1?** Recommended: v1.1, after the installer is stable.
-5. **Windows:** Git Bash only for v1, or also a PowerShell version?
+Decided (see [docs/decisions/](docs/decisions/README.md)):
+- [0001](docs/decisions/0001-keep-name-continuum.md) Keep the name "Continuum".
+- [0002](docs/decisions/0002-auto-commit-default-no-push-to-main.md) Auto-commit on by default; no auto-push to `main`/`master`.
+- [0003](docs/decisions/0003-plugin-in-v1-1.md) Plugin ships in v1.1.
+- [0004](docs/decisions/0004-powershell-support.md) PowerShell version too.
 
-Once these are answered, record each with `/decide` and start M0.
+Still open:
+1. **License:** MIT (recommended) or Apache-2.0.
