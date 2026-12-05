@@ -5,7 +5,7 @@ load helpers
 
 ENGINE=".claude/hooks/continuum-lib.sh .claude/hooks/sync-start.sh .claude/hooks/sync-end.sh
 .claude/hooks/continuum-lib.ps1 .claude/hooks/sync-start.ps1 .claude/hooks/sync-end.ps1
-.claude/commands/handoff.md .claude/commands/decide.md"
+.claude/commands/handoff.md .claude/commands/decide.md .claude/commands/sync-status.md"
 
 @test "install: fresh repo gets every file" {
   make_empty_repo
@@ -14,7 +14,7 @@ ENGINE=".claude/hooks/continuum-lib.sh .claude/hooks/sync-start.sh .claude/hooks
   [ "$status" -eq 0 ]
   for f in $ENGINE .claude/continuum.json .claude/settings.json CLAUDE.md PROGRESS.md \
            docs/README.md docs/open-questions.md docs/decisions/README.md docs/decisions/TEMPLATE.md \
-           docs/log/README.md .gitignore; do
+           docs/log/README.md .gitignore .gitattributes; do
     [ -f "$WORK/$f" ] || { echo "missing $f"; return 1; }
   done
   [ "$(count_hooks SessionStart sync-start.sh)" = 1 ]
@@ -22,6 +22,7 @@ ENGINE=".claude/hooks/continuum-lib.sh .claude/hooks/sync-start.sh .claude/hooks
   grep -qx '<!-- continuum:start -->' "$WORK/CLAUDE.md"
   grep -qx '.env' "$WORK/.gitignore"
   grep -qx '!.env.example' "$WORK/.gitignore"
+  grep -qx '.claude/hooks/\*.sh text eol=lf' "$WORK/.gitattributes"
   echo "$output" | grep -q "installed"
 }
 
@@ -94,6 +95,25 @@ ENGINE=".claude/hooks/continuum-lib.sh .claude/hooks/sync-start.sh .claude/hooks
   grep -qx '.claude/settings.local.json' "$WORK/.gitignore"
   run_install
   [ "$(grep -cx '.claude/settings.local.json' "$WORK/.gitignore")" = 1 ]
+}
+
+@test "install: .gitattributes keeps the user's lines, ignores CRLF, adds ours once" {
+  make_empty_repo
+  printf '*.png binary\r\n.claude/hooks/*.sh text eol=lf\r\n' > "$WORK/.gitattributes"
+  run_install
+  [ "$(grep -c 'eol=lf' "$WORK/.gitattributes")" = 1 ]
+  grep -q 'png binary' "$WORK/.gitattributes"
+}
+
+@test "install: the .sh hooks stay LF after a commit with core.autocrlf=true" {
+  make_empty_repo
+  git -C "$WORK" config core.autocrlf true
+  run_install
+  git -C "$WORK" add -A
+  git -C "$WORK" commit -q -m add
+  rm -f "$WORK/.claude/hooks/sync-end.sh"
+  git -C "$WORK" checkout -q -- .claude/hooks/sync-end.sh
+  if grep -q $'\r' "$WORK/.claude/hooks/sync-end.sh"; then false; fi
 }
 
 @test "install: an edited engine file is kept unless --update or --force" {

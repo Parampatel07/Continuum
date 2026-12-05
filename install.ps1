@@ -30,7 +30,7 @@ $script:BlockEnd = '<!-- continuum:end -->'
 $script:EngineFiles = @(
     '.claude/hooks/continuum-lib.sh', '.claude/hooks/sync-start.sh', '.claude/hooks/sync-end.sh',
     '.claude/hooks/continuum-lib.ps1', '.claude/hooks/sync-start.ps1', '.claude/hooks/sync-end.ps1',
-    '.claude/commands/handoff.md', '.claude/commands/decide.md')
+    '.claude/commands/handoff.md', '.claude/commands/decide.md', '.claude/commands/sync-status.md')
 $script:ConfigPath = '.claude/continuum.json'
 $script:SettingsPath = '.claude/settings.json'
 
@@ -316,13 +316,13 @@ function Install-ClaudeBlock {
     Write-Report 'updated' 'CLAUDE.md' 'added the Continuum block at the end'
 }
 
-function Install-GitIgnore {
-    $lines = @('.claude/settings.local.json', '.env', '.env.*', '!.env.example')
-    $text = Read-Text '.gitignore'
+# Add the lines that are not there yet, under a comment.
+function Add-MissingLines([string]$file, [string]$comment, [string[]]$lines) {
+    $text = Read-Text $file
     $existing = @()
     if ($null -ne $text) { $existing = @((Get-LF $text) -split "`n") }
     $missing = @($lines | Where-Object { $existing -cnotcontains $_ })
-    if ($missing.Count -eq 0) { Write-Report 'unchanged' '.gitignore'; return }
+    if ($missing.Count -eq 0) { Write-Report 'unchanged' $file; return }
     $action = 'updated'
     if ($null -eq $text) { $action = 'created'; $text = '' }
     $prefix = ''
@@ -330,8 +330,14 @@ function Install-GitIgnore {
         if (-not $text.EndsWith("`n")) { $prefix = "`n" }
         $prefix = "$prefix`n"
     }
-    Write-Text '.gitignore' ($text + $prefix + "# Continuum: never commit local settings or secrets`n" + (($missing -join "`n") + "`n"))
-    Write-Report $action '.gitignore' ($missing -join ' ')
+    Write-Text $file ($text + $prefix + "# $comment`n" + (($missing -join "`n") + "`n"))
+    Write-Report $action $file ($missing -join ' ')
+}
+
+function Install-GitIgnore {
+    Add-MissingLines '.gitignore' 'Continuum: never commit local settings or secrets' @('.claude/settings.local.json', '.env', '.env.*', '!.env.example')
+    # Keep the bash hooks LF on every checkout: with CRLF (git on Windows) they fail in Git Bash.
+    Add-MissingLines '.gitattributes' 'Continuum: hook scripts must keep LF line endings' @('.claude/hooks/*.sh text eol=lf')
 }
 
 function Install-Config {
@@ -429,7 +435,7 @@ function Invoke-ContinuumInstall {
             }
             if (-not $DryRun -and (Test-Path -LiteralPath '.claude') -and -not (Get-ChildItem -LiteralPath '.claude' -Force)) { Remove-Item -LiteralPath '.claude' -Force }
             Write-Output ''
-            Write-Output "Kept: PROGRESS.md, $($script:Docs)/ and .gitignore lines (your content). Delete them by hand if you want."
+            Write-Output "Kept: PROGRESS.md, $($script:Docs)/ and the .gitignore/.gitattributes lines (your content). Delete them by hand if you want."
             if ($script:Changes -gt 0 -and -not $DryRun) { Write-Output 'Next: review with git status, then commit.' }
             return
         }

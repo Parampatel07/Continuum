@@ -12,6 +12,7 @@ load helpers
   [ -f "$HOOKS/continuum-lib.ps1" ]
   [ -f "$TEMPLATE/.claude/commands/handoff.md" ]
   [ -f "$TEMPLATE/.claude/commands/decide.md" ]
+  [ -f "$TEMPLATE/.claude/commands/sync-status.md" ]
 }
 
 @test "template settings.json and continuum.json are valid JSON" {

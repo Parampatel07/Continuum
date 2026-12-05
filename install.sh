@@ -321,7 +321,7 @@ install_user_file() { # template-rel dest-rel
 
 ENGINE_FILES=".claude/hooks/continuum-lib.sh .claude/hooks/sync-start.sh .claude/hooks/sync-end.sh
 .claude/hooks/continuum-lib.ps1 .claude/hooks/sync-start.ps1 .claude/hooks/sync-end.ps1
-.claude/commands/handoff.md .claude/commands/decide.md"
+.claude/commands/handoff.md .claude/commands/decide.md .claude/commands/sync-status.md"
 
 BLOCK_START='<!-- continuum:start -->'
 BLOCK_END='<!-- continuum:end -->'
@@ -384,29 +384,38 @@ GITIGNORE_LINES=".claude/settings.local.json
 .env.*
 !.env.example"
 
-install_gitignore() {
-  local missing="" line
+# Keep the bash hooks LF on every checkout: with CRLF (git on Windows) they fail in Git Bash.
+GITATTRIBUTES_LINES=".claude/hooks/*.sh text eol=lf"
+
+# append_missing_lines file comment lines: add the lines that are not there yet, under a comment.
+append_missing_lines() {
+  local file=$1 comment=$2 lines=$3 missing="" line
   while IFS= read -r line; do
-    [ -f .gitignore ] && grep -qxF "$line" .gitignore && continue
+    [ -f "$file" ] && tr -d '\r' < "$file" | grep -qxF -- "$line" && continue
     missing="$missing$line
 "
   done <<EOF
-$GITIGNORE_LINES
+$lines
 EOF
-  if [ -z "$missing" ]; then report unchanged .gitignore; return; fi
+  if [ -z "$missing" ]; then report unchanged "$file"; return; fi
   local action=updated
-  [ -f .gitignore ] || action=created
+  [ -f "$file" ] || action=created
   if [ "$DRY" = false ]; then
     local prefix=""
-    if [ -s .gitignore ]; then
-      [ -n "$(tail -c1 .gitignore)" ] && prefix="
+    if [ -s "$file" ]; then
+      [ -n "$(tail -c1 "$file")" ] && prefix="
 "
       prefix="$prefix
 "
     fi
-    printf '%s# Continuum: never commit local settings or secrets\n%s' "$prefix" "$missing" >> .gitignore
+    printf '%s# %s\n%s' "$prefix" "$comment" "$missing" >> "$file"
   fi
-  report "$action" .gitignore "$(printf '%s' "$missing" | paste -sd ' ' -)"
+  report "$action" "$file" "$(printf '%s' "$missing" | paste -sd ' ' -)"
+}
+
+install_gitignore() {
+  append_missing_lines .gitignore "Continuum: never commit local settings or secrets" "$GITIGNORE_LINES"
+  append_missing_lines .gitattributes "Continuum: hook scripts must keep LF line endings" "$GITATTRIBUTES_LINES"
 }
 
 # Set a string value in the existing config (only keys that are already there).
@@ -459,7 +468,7 @@ if [ "$UNINSTALL" = true ]; then
   fi
   [ "$DRY" = true ] || rmdir .claude 2>/dev/null || true
   echo
-  echo "Kept: PROGRESS.md, $DOCS_DIR/ and .gitignore lines (your content). Delete them by hand if you want."
+  echo "Kept: PROGRESS.md, $DOCS_DIR/ and the .gitignore/.gitattributes lines (your content). Delete them by hand if you want."
   [ "$CHANGES" -gt 0 ] && [ "$DRY" = false ] && echo "Next: review with git status, then commit."
   exit 0
 fi

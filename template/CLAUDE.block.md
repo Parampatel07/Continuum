@@ -13,6 +13,7 @@ Anything that matters must be written into the repo, not kept in chat or local m
 ### Sync rules
 - A SessionStart hook pulls from GitHub; a Stop hook makes sure work is committed and pushed.
 - When the Stop hook asks: run the `/handoff` steps, commit with a clear message, `git push -u origin HEAD`.
+- `/sync-status` shows whether this device is in sync (read-only).
 - Never keep project facts only in Claude's local memory; it does not sync. Put them in `docs/`, `PROGRESS.md` or `CLAUDE.md`.
 - Every decision becomes its own file in `docs/decisions/` (use `/decide`). Never bury decisions in other docs.
 - Keep files short: one topic per file; split any file that passes ~150 lines. `PROGRESS.md` never holds history.
