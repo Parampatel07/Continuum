@@ -110,3 +110,51 @@ remote_log() {
 remote_files() {
   git --git-dir="$ORIGIN" ls-tree -r --name-only "${1:-feature}"
 }
+
+# ---------- installer ----------
+
+# run_install [bash-style flags...]: runs install.sh, or install.ps1 when HOOK_IMPL is PowerShell
+# (flags translated, e.g. --dry-run -> -DryRun). Runs in $WORK.
+run_install() {
+  local args=() a
+  if [ "$HOOK_IMPL" = bash ]; then
+    cd "$WORK" && run "$HOOK_BASH" "$REPO_ROOT/install.sh" "$@"
+    return
+  fi
+  while [ $# -gt 0 ]; do
+    a=$1; shift
+    case "$a" in
+      --dry-run) args+=(-DryRun) ;;
+      --update) args+=(-Update) ;;
+      --force) args+=(-Force) ;;
+      --uninstall) args+=(-Uninstall) ;;
+      --no-docs) args+=(-NoDocs) ;;
+      --docs-dir) args+=(-DocsDir "$1"); shift ;;
+      --shell) args+=(-Shell "$1"); shift ;;
+      --source) args+=(-Source "$(native_path "$1")"); shift ;;
+      *) args+=("$a") ;;
+    esac
+  done
+  cd "$WORK" && run "$HOOK_IMPL" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$(native_path "$REPO_ROOT/install.ps1")" "${args[@]}"
+}
+
+# A clone WORK with a remote but no commits and no files.
+make_empty_repo() {
+  ORIGIN="$BATS_TEST_TMPDIR/origin.git"
+  WORK="$BATS_TEST_TMPDIR/work"
+  git init -q --bare "$ORIGIN"
+  git clone -q "$ORIGIN" "$WORK" 2>/dev/null
+  git_id "$WORK"
+  git -C "$WORK" symbolic-ref HEAD refs/heads/feature
+  export ORIGIN WORK
+}
+
+# Checksums of every file in WORK outside .git, to prove a run changed nothing.
+snapshot() {
+  (cd "$WORK" && find . -path ./.git -prune -o -type f -print | LC_ALL=C sort | while IFS= read -r f; do cksum "$f"; done)
+}
+
+# Number of Continuum hooks for an event in WORK's settings.json.
+count_hooks() { # event marker
+  jqr "[.hooks.$1[]?.hooks[]? | select(((.command // \"\") + ((.args // []) | join(\" \"))) | contains(\"$2\"))] | length" "$WORK/.claude/settings.json"
+}

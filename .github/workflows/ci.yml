@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: shellcheck
-        run: shellcheck -x template/.claude/hooks/*.sh && shellcheck -s bash tests/helpers.bash
+        run: shellcheck -x template/.claude/hooks/*.sh install.sh && shellcheck -s bash tests/helpers.bash
 
   psscriptanalyzer:
     runs-on: ubuntu-latest
@@ -23,7 +23,7 @@ jobs:
         shell: pwsh
         run: |
           Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
-          $issues = Invoke-ScriptAnalyzer -Path template/.claude/hooks -Recurse -Severity Error
+          $issues = @(Invoke-ScriptAnalyzer -Path template/.claude/hooks -Recurse -Severity Error) + @(Invoke-ScriptAnalyzer -Path install.ps1 -Severity Error)
           $issues | Format-Table -AutoSize
           if ($issues) { exit 1 }
 
