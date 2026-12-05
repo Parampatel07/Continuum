@@ -7,12 +7,12 @@
 - Plan: [PLAN.md](PLAN.md). Decisions 0001–0007 accepted.
 - **M0, M1, M2 done. M3: user docs done**, dogfooding pending. Hooks, installers, `/sync-status`,
   docs in `docs/`; 79 tests; CI green in 12 jobs.
-- `main` is at M1. M2 + M3 work is on `claude/modest-wozniak-bu6xmg` only: merge it so the README commands work.
+- `main` is up to date with M2 + M3 (same commit as `claude/modest-wozniak-bu6xmg`). The README install commands work.
 
 ## Next step
-- Owner decides: install Continuum into this repo (blocked by the session's permission check without approval).
-- Migrate KittyChat on the laptop ([docs/upgrading.md](docs/upgrading.md)) and use it for a week.
-- Record the README GIF (laptop → phone handoff).
+- Owner said the dogfooding check is not needed: confirm, then record it as a decision and mark M3 done.
+- M4: v1.0.0 release (version 1.0.0, CHANGELOG, tag, GitHub Release, launch posts).
+- Optional: README GIF (laptop → phone handoff); install Continuum into this repo.
 
 ## Blockers
 - GitHub default branch is still `claude/modest-wozniak-bu6xmg`: switch it to `main` in repo Settings → General.
