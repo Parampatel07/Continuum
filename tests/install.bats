@@ -226,6 +226,8 @@ JSON
   make_empty_repo
   run_install
   run_install --uninstall
+  echo "$output"
+  find "$WORK/.claude" 2>/dev/null || true
   [ ! -e "$WORK/.claude" ]
   [ ! -e "$WORK/CLAUDE.md" ]
   [ -f "$WORK/PROGRESS.md" ]
