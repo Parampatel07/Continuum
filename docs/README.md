@@ -18,3 +18,5 @@
 | [../PROGRESS.md](../PROGRESS.md) | Current state only |
 | [decisions/](decisions/README.md) | One file per decision |
 | [log/](log/README.md) | One file per session |
+| [launch.md](launch.md) | Launch post drafts |
+| [../scripts/demo/](../scripts/demo/README.md) | How the demo GIF is made |

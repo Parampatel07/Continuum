@@ -157,7 +157,7 @@ continuum/
 | **M1 — Hardened engine** ✅ | Section 4 items 1–7 in the bash hooks, then the PowerShell port + tests | Same test cases pass on Linux, macOS, Windows |
 | **M2 — Installer** ✅ | `install.sh` and `install.ps1` with merge, flags, idempotency, uninstall + tests | Installs cleanly into 5 kinds of repos on each OS |
 | **M3 — Docs + dogfood** ✅ (dogfood gate dropped, [0008](docs/decisions/0008-no-dogfood-gate-for-v1.md)) | README, docs/, GIF; migrate KittyChat to it | 1 week of real laptop⇄phone use with no manual fixes |
-| **M4 — v1.0.0 release** | Tag, release notes, launch posts | Public |
+| **M4 — v1.0.0 release** (tag + release ✅, launch posts drafted) | Tag, release notes, launch posts | Public |
 | **M5 — Plugin (v1.1)** | `plugin/`, marketplace.json, `/continuum:init`, cloud auto-enable | Works in a fresh cloud session with only the plugin |
 
 ## 11. Decisions
@@ -172,4 +172,4 @@ Decided (see [docs/decisions/](docs/decisions/README.md)):
 - [0007](docs/decisions/0007-installer-never-prompts.md) Installer never prompts; PowerShell hooks use exec form.
 - [0008](docs/decisions/0008-no-dogfood-gate-for-v1.md) No dogfooding week before v1.0.
 
-Still open: none. Next step: M4 (v1.0.0 release).
+Still open: none. Next step: launch (post the drafts in docs/launch.md), then M5 (plugin, v1.1).

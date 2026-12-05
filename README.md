@@ -6,8 +6,9 @@ Continuum lets you move one project between Claude Code on your laptop, your pho
 and pick up exactly where you stopped. Git is the shared memory: every session starts by pulling, and
 no session ends until its work is committed and pushed.
 
-> **Status: pre-1.0.** It works and is tested on Linux, macOS and Windows, but there is no release yet.
-> See [PLAN.md](PLAN.md).
+![Demo: install on the laptop, work, hand off, continue on the phone](docs/assets/demo.gif)
+
+*The demo replays real output of the installer and hooks, run in throwaway repos.*
 
 ## Install
 
@@ -27,6 +28,7 @@ Then commit and push the new files, open the project in Claude Code and accept t
 
 The installer never commits, never pushes and never overwrites your own files. Running it again changes nothing.
 Prefer to read it first? `curl -fsSL .../install.sh -o install.sh && less install.sh && bash install.sh`.
+Pin a release: `curl -fsSL https://raw.githubusercontent.com/parampatel07/continuum/v1.0.0/install.sh | bash -s -- --version v1.0.0`.
 
 ### Options
 

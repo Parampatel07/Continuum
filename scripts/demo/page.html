@@ -1,0 +1,39 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1000px;height:600px;background:#0d1117;font-family:"DejaVu Sans Mono",Menlo,monospace;color:#c9d1d9;padding:16px}
+h1{font:600 18px "DejaVu Sans",sans-serif;color:#e6edf3;margin-bottom:10px;display:flex;justify-content:space-between}
+h1 span{color:#8b949e;font-weight:400;font-size:14px}
+.row{display:flex;gap:14px;height:476px}
+.pane{flex:1;border:1px solid #30363d;border-radius:8px;background:#161b22;display:flex;flex-direction:column;overflow:hidden}
+.pane.dim{opacity:.55}
+.bar{padding:7px 12px;font:600 13px "DejaVu Sans",sans-serif;color:#e6edf3;border-bottom:1px solid #30363d;background:#1c2128}
+.bar i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:#3fb950;vertical-align:0}
+.body{flex:1;overflow:hidden;padding:8px 10px;font-size:11.5px;line-height:1.45;display:flex;flex-direction:column;justify-content:flex-end}
+.l{white-space:pre-wrap;word-break:break-word}
+.cmd{color:#e6edf3}.cmd:before{content:"$ ";color:#3fb950}
+.out{color:#8b949e}
+.hook{color:#f0b72f;background:#2b2410;border-left:3px solid #f0b72f;padding:3px 6px;margin:3px 0;border-radius:3px}
+.user{color:#79c0ff;margin-top:4px}
+.claude{color:#d2a8ff}
+.sep{color:#56d364;text-align:center;margin:6px 0 2px}
+.cap{margin-top:12px;font:600 16px "DejaVu Sans",sans-serif;color:#e6edf3;text-align:center;height:22px}
+.cur{background:#c9d1d9;color:#c9d1d9}
+</style></head><body>
+<h1>Continuum <span>Claude forgets between devices. Your repo doesn't.</span></h1>
+<div class="row">
+ <div class="pane" id="P-L"><div class="bar"><i></i>Laptop</div><div class="body" id="L"></div></div>
+ <div class="pane dim" id="P-R"><div class="bar"><i style="background:#58a6ff"></i>Phone · cloud session</div><div class="body" id="R"></div></div>
+</div>
+<div class="cap" id="cap"></div>
+<script>
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+window.render=function(st){
+ for(const p of ['L','R']){
+  document.getElementById(p).innerHTML=st.lines.filter(x=>x.pane==p).map(x=>
+   `<div class="l ${x.kind}">${esc(x.text)}${x.cursor?'<span class="cur">_</span>':''}</div>`).join('');
+ }
+ document.getElementById('cap').textContent=st.caption||'';
+ document.getElementById('P-L').classList.toggle('dim',st.active=='R');
+ document.getElementById('P-R').classList.toggle('dim',st.active!='R');
+}
+</script></body></html>

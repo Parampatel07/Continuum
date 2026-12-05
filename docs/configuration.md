@@ -5,7 +5,7 @@ The installer creates it with these defaults:
 
 ```json
 {
-  "version": "0.1.0-dev",
+  "version": "1.0.0",
   "shell": "bash",
   "remote": "origin",
   "docsDir": "docs",
