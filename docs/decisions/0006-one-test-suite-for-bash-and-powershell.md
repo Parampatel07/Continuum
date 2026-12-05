@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-05
 - **Status:** Accepted
-- **Decided by:** Param (project owner), on Claude's proposal during M1
+- **Decided by:** Claude, during M1 (a technical choice; Param can supersede it)
 
 ## Decision
 The PowerShell hooks are tested by the same bats tests as the bash hooks, not by a separate Pester suite.
