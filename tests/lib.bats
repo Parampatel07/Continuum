@@ -4,6 +4,7 @@
 load helpers
 
 setup() {
+  [ "$HOOK_IMPL" = bash ] || skip "bash library tests (the PowerShell hooks are covered by the hook tests)"
   # shellcheck source=/dev/null
   . "$HOOKS/continuum-lib.sh"
 }

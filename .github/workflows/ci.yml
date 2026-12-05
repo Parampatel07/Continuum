@@ -13,30 +13,62 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: shellcheck
-        run: |
-          files=$(git ls-files '*.sh' '*.bash')
-          [ -z "$files" ] || shellcheck $files
+        run: shellcheck -x template/.claude/hooks/*.sh && shellcheck -s bash tests/helpers.bash
 
-  bats:
+  psscriptanalyzer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
+          $issues = Invoke-ScriptAnalyzer -Path template/.claude/hooks -Recurse -Severity Error
+          $issues | Format-Table -AutoSize
+          if ($issues) { exit 1 }
+
+  # The same bats tests run against every hook implementation.
+  tests:
+    name: tests (${{ matrix.name }})
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        include:
+          - { name: "linux, bash",                 os: ubuntu-latest,  impl: bash }
+          - { name: "macos, bash 3.2",             os: macos-latest,   impl: bash, hook_bash: /bin/bash }
+          - { name: "windows, git bash",           os: windows-latest, impl: bash }
+          - { name: "linux, pwsh 7",               os: ubuntu-latest,  impl: pwsh }
+          - { name: "windows, pwsh 7",             os: windows-latest, impl: pwsh }
+          - { name: "windows, windows powershell", os: windows-latest, impl: powershell }
     runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      HOOK_IMPL: ${{ matrix.impl }}
+      HOOK_BASH: ${{ matrix.hook_bash || 'bash' }}
     steps:
       - uses: actions/checkout@v4
       - name: Install bats and jq
+        # jq is only used by the tests to check the hooks' JSON output; the hooks don't need it.
         run: |
-          if [ "$RUNNER_OS" = "macOS" ]; then brew install bats-core jq; else sudo apt-get update -q && sudo apt-get install -y -q bats jq; fi
-          # jq is only used by the tests to check the hooks' JSON output; the hooks don't need it.
-      - name: Configure git identity for tests
+          case "$RUNNER_OS" in
+            macOS) brew install bats-core jq ;;
+            Linux) sudo apt-get update -q && sudo apt-get install -y -q bats jq ;;
+            Windows)
+              npm install -g bats
+              command -v jq >/dev/null || choco install -y jq ;;
+          esac
+      - name: Configure git for tests
         run: |
           git config --global user.name "continuum-ci"
           git config --global user.email "ci@example.invalid"
           git config --global init.defaultBranch main
-      - name: Run tests
+          git config --global core.autocrlf false
+      - name: Show versions
         run: |
-          # On macOS run the hooks with the system bash 3.2, the oldest bash we support.
-          if [ "$RUNNER_OS" = "macOS" ]; then export HOOK_BASH=/bin/bash; fi
-          "${HOOK_BASH:-bash}" --version | head -1
-          bats tests
+          if [ "$HOOK_IMPL" = bash ]; then "$HOOK_BASH" --version | head -1
+          else "$HOOK_IMPL" -NoProfile -Command '$PSVersionTable.PSVersion.ToString()'; fi
+          git --version
+      - name: Run tests
+        run: bats tests

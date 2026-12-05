@@ -7,6 +7,9 @@ load helpers
   [ -x "$HOOKS/sync-start.sh" ]
   [ -x "$HOOKS/sync-end.sh" ]
   [ -f "$HOOKS/continuum-lib.sh" ]
+  [ -f "$HOOKS/sync-start.ps1" ]
+  [ -f "$HOOKS/sync-end.ps1" ]
+  [ -f "$HOOKS/continuum-lib.ps1" ]
   [ -f "$TEMPLATE/.claude/commands/handoff.md" ]
   [ -f "$TEMPLATE/.claude/commands/decide.md" ]
 }

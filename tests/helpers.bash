@@ -4,9 +4,13 @@
 REPO_ROOT="$(cd "$(dirname "${BATS_TEST_FILENAME}")/.." && pwd)"
 TEMPLATE="$REPO_ROOT/template"
 HOOKS="$TEMPLATE/.claude/hooks"
-# Bash used to run the hooks. CI sets HOOK_BASH=/bin/bash on macOS to test bash 3.2.
+# Which hooks to test: HOOK_IMPL unset or "bash" -> the .sh hooks, run with $HOOK_BASH
+# (CI sets HOOK_BASH=/bin/bash on macOS to test bash 3.2).
+# HOOK_IMPL=pwsh or HOOK_IMPL=powershell -> the .ps1 hooks, run with that PowerShell.
+# The same tests run against both, so the two versions must behave the same.
 HOOK_BASH="${HOOK_BASH:-bash}"
-export REPO_ROOT TEMPLATE HOOKS HOOK_BASH
+HOOK_IMPL="${HOOK_IMPL:-bash}"
+export REPO_ROOT TEMPLATE HOOKS HOOK_BASH HOOK_IMPL
 export CONTINUUM_RETRY_DELAY=0
 unset CONTINUUM_DISABLE
 
@@ -56,15 +60,31 @@ write_config() {
   git -C "$WORK" push -q 2>/dev/null || true
 }
 
+# Path as the hook's interpreter expects it (Windows path for PowerShell under Git Bash).
+native_path() {
+  if [ "$HOOK_IMPL" != bash ] && command -v cygpath >/dev/null 2>&1; then cygpath -w "$1"; else printf '%s' "$1"; fi
+}
+
+# hook_cmd start|end -> the command line that runs that hook
+hook_cmd() {
+  if [ "$HOOK_IMPL" = bash ]; then
+    HOOK_CMD=("$HOOK_BASH" "$HOOKS/sync-$1.sh")
+  else
+    HOOK_CMD=("$HOOK_IMPL" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$(native_path "$HOOKS/sync-$1.ps1")")
+  fi
+}
+
 run_start() {
-  CLAUDE_PROJECT_DIR="${1:-$WORK}" run "$HOOK_BASH" "$HOOKS/sync-start.sh" </dev/null
+  hook_cmd start
+  CLAUDE_PROJECT_DIR="$(native_path "${1:-$WORK}")" run "${HOOK_CMD[@]}" </dev/null
 }
 
 # run_end [stdin-json] [dir]
 run_end() {
   local input='{}'
   [ -n "${1:-}" ] && input=$1
-  CLAUDE_PROJECT_DIR="${2:-$WORK}" run "$HOOK_BASH" "$HOOKS/sync-end.sh" <<< "$input"
+  hook_cmd end
+  CLAUDE_PROJECT_DIR="$(native_path "${2:-$WORK}")" run "${HOOK_CMD[@]}" <<< "$input"
 }
 
 run_end_fallback() {
