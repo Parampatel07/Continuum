@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [ { "type": "command",
+        "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/sync-start.sh\"",
+        "timeout": 30, "statusMessage": "Continuum: pulling latest from GitHub..." } ] }
+    ],
+    "Stop": [
+      { "hooks": [ { "type": "command",
+        "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/sync-end.sh\"",
+        "timeout": 60, "statusMessage": "Continuum: checking GitHub sync..." } ] }
+    ]
+  }
+}

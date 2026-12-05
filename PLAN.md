@@ -153,7 +153,7 @@ continuum/
 
 | Milestone | Contents | Done when |
 |---|---|---|
-| **M0 — Repo setup** | LICENSE, README skeleton, layout, CI with shellcheck | CI green on empty tests |
+| **M0 — Repo setup** ✅ | LICENSE, README skeleton, layout, CI with shellcheck | CI green on empty tests |
 | **M1 — Hardened engine** | Section 4 items 1–7 in the bash hooks, then the PowerShell port + tests | Same test cases pass on Linux, macOS, Windows |
 | **M2 — Installer** | `install.sh` and `install.ps1` with merge, flags, idempotency, uninstall + tests | Installs cleanly into 5 kinds of repos on each OS |
 | **M3 — Docs + dogfood** | README, docs/, GIF; migrate KittyChat to it | 1 week of real laptop⇄phone use with no manual fixes |

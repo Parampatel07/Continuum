@@ -1,0 +1,36 @@
+name: Bug report
+description: Something did not sync or the installer misbehaved
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: hook-output
+    attributes:
+      label: Hook or installer output
+      description: Paste the message shown by Continuum. Remove anything private.
+      render: text
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [macOS, Linux, Windows (Git Bash), Windows (PowerShell), Windows (WSL)]
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Claude Code surface
+      options: [CLI, Desktop app, Web (claude.ai/code), Phone app, IDE extension]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Continuum version
+      description: From `.claude/continuum.json`.
