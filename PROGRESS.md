@@ -1,16 +1,16 @@
 # Progress / handoff
 > Current state only. Keep this file under ~40 lines. History goes in docs/log/.
 
-**Last updated:** 2026-12-05 · **Device:** phone (cloud) · **Branch:** `claude/modest-wozniak-bu6xmg` · **Last session log:** [2026-12-05-plan-and-m0](docs/log/2026-12-05-plan-and-m0.md)
+**Last updated:** 2026-12-05 · **Device:** phone (cloud) · **Branch:** `claude/modest-wozniak-bu6xmg` · **Last session log:** [2026-12-05-m1-hardened-hooks](docs/log/2026-12-05-m1-hardened-hooks.md)
 
 ## Current state
-- Plan written ([PLAN.md](PLAN.md)); decisions 0001–0005 accepted.
-- **M0 (repo setup) done:** LICENSE, README, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, CHANGELOG,
-  issue/PR templates, CI (shellcheck + bats on Linux/macOS), `template/` with the baseline kit, smoke tests.
-- Work is on branch `claude/modest-wozniak-bu6xmg`; `main` has no commits yet. Merge it into `main`.
+- Plan: [PLAN.md](PLAN.md). Decisions 0001–0006 accepted.
+- **M0 done** (repo setup). **M1 done:** hardened bash hooks + PowerShell port in `template/.claude/hooks/`,
+  config in `template/.claude/continuum.json`, 54 tests, CI green on Linux/macOS/Windows × bash/PowerShell.
+- `main` was created from this branch before M1; M1 commits are on `claude/modest-wozniak-bu6xmg` only.
 
 ## Next step
-- M1: harden the bash hooks (PLAN.md section 4, items 1–7) with full bats tests, then the PowerShell port + Pester tests.
+- M2: `install.sh` and `install.ps1` (PLAN.md section 3) with tests.
 
 ## Blockers
-- None. (bats could not be installed in the cloud sandbox; tests were checked by hand, CI runs them.)
+- GitHub default branch is still `claude/modest-wozniak-bu6xmg`: switch it to `main` in repo Settings → General.

@@ -3,7 +3,7 @@
 > Goal: turn the private "device sync kit" (laptop ⇄ phone ⇄ cloud Claude Code sessions, with git as the
 > only shared memory) into an open-source tool anyone can add to **any project with one command**.
 
-**Status:** Plan, decisions 0001–0005 accepted · **Date:** 2026-12-05 · **Repo:** `parampatel07/continuum`
+**Status:** Plan, decisions 0001–0006 accepted · **Date:** 2026-12-05 · **Repo:** `parampatel07/continuum`
 
 ---
 
@@ -121,7 +121,7 @@ continuum/
   uncommitted changes → pull skipped; secret file → refused; protected branch → no auto-push.
 - **Installer:** fresh repo, repo with existing `settings.json` / `CLAUDE.md` / hooks, re-run (idempotent),
   `--uninstall` leaves the repo as before (except user content).
-- **CI:** shellcheck + bats on Linux and macOS; Windows job runs the same cases with Pester against the PowerShell hooks and `install.ps1`.
+- **CI:** the same bats tests run against every implementation (`HOOK_IMPL`): Linux bash, macOS bash 3.2, Windows Git Bash, pwsh 7, Windows PowerShell 5.1 ([0006](docs/decisions/0006-one-test-suite-for-bash-and-powershell.md)); shellcheck and PSScriptAnalyzer lint.
 - **Manual end-to-end (before each release):** install in a test repo → laptop session → phone/web session →
   back to laptop; confirm state carries over.
 
@@ -154,7 +154,7 @@ continuum/
 | Milestone | Contents | Done when |
 |---|---|---|
 | **M0 — Repo setup** ✅ | LICENSE, README skeleton, layout, CI with shellcheck | CI green on empty tests |
-| **M1 — Hardened engine** | Section 4 items 1–7 in the bash hooks, then the PowerShell port + tests | Same test cases pass on Linux, macOS, Windows |
+| **M1 — Hardened engine** ✅ | Section 4 items 1–7 in the bash hooks, then the PowerShell port + tests | Same test cases pass on Linux, macOS, Windows |
 | **M2 — Installer** | `install.sh` and `install.ps1` with merge, flags, idempotency, uninstall + tests | Installs cleanly into 5 kinds of repos on each OS |
 | **M3 — Docs + dogfood** | README, docs/, GIF; migrate KittyChat to it | 1 week of real laptop⇄phone use with no manual fixes |
 | **M4 — v1.0.0 release** | Tag, release notes, launch posts | Public |
@@ -168,5 +168,6 @@ Decided (see [docs/decisions/](docs/decisions/README.md)):
 - [0003](docs/decisions/0003-plugin-in-v1-1.md) Plugin ships in v1.1.
 - [0004](docs/decisions/0004-powershell-support.md) PowerShell version too.
 - [0005](docs/decisions/0005-mit-license.md) License: MIT.
+- [0006](docs/decisions/0006-one-test-suite-for-bash-and-powershell.md) One test suite for bash and PowerShell.
 
-Still open: none. Next step: start M0.
+Still open: none. Next step: M2 (installer).

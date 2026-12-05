@@ -14,6 +14,6 @@ laptop, phone and cloud using git as the only shared memory. Plan: @PLAN.md
 - Every decision is its own file in `docs/decisions/` (next number, from `TEMPLATE.md`). Never edit old ones; supersede.
 - After a session: add `docs/log/YYYY-MM-DD-topic.md`, rewrite `PROGRESS.md` (current state only, < ~40 lines), commit, push.
 - `template/` holds the exact files copied into users' projects. Keep it generic (no project-specific text).
-- Bash must pass shellcheck and run on bash 3.2. Every hook change needs a test in `tests/`, and from M1 the same change in the PowerShell version.
+- Bash must pass shellcheck and run on bash 3.2. PowerShell must run on 5.1 and 7. Every hook change needs a test in `tests/` and the same change in the other version (`.sh` / `.ps1`).
 - Hooks must never lose user work: no force-push, no reset, no merge of diverged branches.
-- This repo does not install its own hooks yet (they are still being hardened). Sync by hand as above.
+- This repo does not install its own hooks yet (that comes with the installer in M2). Sync by hand as above.

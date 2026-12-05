@@ -9,12 +9,13 @@ Thanks for helping. Issues and pull requests are welcome.
 
 ## Repo layout
 - `template/` — the exact files the installer copies into a user's project.
-- `tests/` — [bats](https://github.com/bats-core/bats-core) tests (bash) and Pester tests (PowerShell, from M1).
+- `tests/` — [bats](https://github.com/bats-core/bats-core) tests. The same tests cover the bash and the
+  PowerShell hooks: `HOOK_IMPL=pwsh bats tests` (or `HOOK_IMPL=powershell` on Windows) runs them against the `.ps1` hooks.
 - `docs/` — documentation for this project.
 
 ## Running the checks
 ```bash
-shellcheck template/.claude/hooks/*.sh tests/*.bash
+shellcheck -x template/.claude/hooks/*.sh
 ```
 ```bash
 bats tests
@@ -22,7 +23,8 @@ bats tests
 
 ## Rules for changes
 - Bash scripts must pass `shellcheck` and run on bash 3.2 (macOS default).
-- Any behaviour change in a bash hook needs the same change in its PowerShell version (from M1) and a test.
+- Any behaviour change in a hook needs the same change in the other version (`.sh` / `.ps1`) and a test.
+- PowerShell must run on Windows PowerShell 5.1 and PowerShell 7 (no `??`, no ternary, no `&&`).
 - Hooks must never lose user work: no force-push, no reset, no merge of diverged branches.
 - Keep files short and plain. Update `CHANGELOG.md` under **Unreleased**.
 

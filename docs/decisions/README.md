@@ -9,3 +9,4 @@ One file per decision. Never edit an old decision; write a new one that supersed
 | [0003](0003-plugin-in-v1-1.md) | Ship the Claude Code plugin in v1.1, installer script in v1.0 | Accepted | 2026-12-05 |
 | [0004](0004-powershell-support.md) | Support PowerShell (Windows) as well as bash | Accepted | 2026-12-05 |
 | [0005](0005-mit-license.md) | License: MIT | Accepted | 2026-12-05 |
+| [0006](0006-one-test-suite-for-bash-and-powershell.md) | One test suite (bats) for the bash and PowerShell hooks | Accepted | 2026-12-05 |
