@@ -10,3 +10,4 @@ One file per decision. Never edit an old decision; write a new one that supersed
 | [0004](0004-powershell-support.md) | Support PowerShell (Windows) as well as bash | Accepted | 2026-12-05 |
 | [0005](0005-mit-license.md) | License: MIT | Accepted | 2026-12-05 |
 | [0006](0006-one-test-suite-for-bash-and-powershell.md) | One test suite (bats) for the bash and PowerShell hooks | Accepted | 2026-12-05 |
+| [0007](0007-installer-never-prompts.md) | Installer never prompts; PowerShell hooks use exec form | Accepted | 2026-12-05 |

@@ -3,7 +3,7 @@
 > Goal: turn the private "device sync kit" (laptop ⇄ phone ⇄ cloud Claude Code sessions, with git as the
 > only shared memory) into an open-source tool anyone can add to **any project with one command**.
 
-**Status:** Plan, decisions 0001–0006 accepted · **Date:** 2026-12-05 · **Repo:** `parampatel07/continuum`
+**Status:** Plan, decisions 0001–0007 accepted · **Date:** 2026-12-05 · **Repo:** `parampatel07/continuum`
 
 ---
 
@@ -63,7 +63,7 @@ Optional later: `npx continuum init` (only if users ask for it; it adds Node as 
 8. Write `.claude/continuum.json` with the installed version and options.
 9. Print a short summary of what changed and the next step ("commit and push").
 
-**Never:** commit or push by itself, overwrite existing files without asking, need sudo.
+**Never:** commit or push by itself, overwrite existing files (only Continuum's own, with `--update`/`--force`), prompt, need sudo ([0007](docs/decisions/0007-installer-never-prompts.md)).
 
 **Flags:** `--dry-run`, `--force`, `--no-docs` (engine only), `--docs-dir <path>`, `--uninstall`, `--update`, `--yes`.
 
@@ -155,7 +155,7 @@ continuum/
 |---|---|---|
 | **M0 — Repo setup** ✅ | LICENSE, README skeleton, layout, CI with shellcheck | CI green on empty tests |
 | **M1 — Hardened engine** ✅ | Section 4 items 1–7 in the bash hooks, then the PowerShell port + tests | Same test cases pass on Linux, macOS, Windows |
-| **M2 — Installer** | `install.sh` and `install.ps1` with merge, flags, idempotency, uninstall + tests | Installs cleanly into 5 kinds of repos on each OS |
+| **M2 — Installer** ✅ | `install.sh` and `install.ps1` with merge, flags, idempotency, uninstall + tests | Installs cleanly into 5 kinds of repos on each OS |
 | **M3 — Docs + dogfood** | README, docs/, GIF; migrate KittyChat to it | 1 week of real laptop⇄phone use with no manual fixes |
 | **M4 — v1.0.0 release** | Tag, release notes, launch posts | Public |
 | **M5 — Plugin (v1.1)** | `plugin/`, marketplace.json, `/continuum:init`, cloud auto-enable | Works in a fresh cloud session with only the plugin |
@@ -169,5 +169,6 @@ Decided (see [docs/decisions/](docs/decisions/README.md)):
 - [0004](docs/decisions/0004-powershell-support.md) PowerShell version too.
 - [0005](docs/decisions/0005-mit-license.md) License: MIT.
 - [0006](docs/decisions/0006-one-test-suite-for-bash-and-powershell.md) One test suite for bash and PowerShell.
+- [0007](docs/decisions/0007-installer-never-prompts.md) Installer never prompts; PowerShell hooks use exec form.
 
-Still open: none. Next step: M2 (installer).
+Still open: none. Next step: M3 (docs + dogfood).

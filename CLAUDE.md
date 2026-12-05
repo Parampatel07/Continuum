@@ -16,4 +16,5 @@ laptop, phone and cloud using git as the only shared memory. Plan: @PLAN.md
 - `template/` holds the exact files copied into users' projects. Keep it generic (no project-specific text).
 - Bash must pass shellcheck and run on bash 3.2. PowerShell must run on 5.1 and 7. Every hook change needs a test in `tests/` and the same change in the other version (`.sh` / `.ps1`).
 - Hooks must never lose user work: no force-push, no reset, no merge of diverged branches.
-- This repo does not install its own hooks yet (that comes with the installer in M2). Sync by hand as above.
+- This repo does not install its own hooks yet (dogfooding is part of M3). Sync by hand as above.
+- `install.sh` and `install.ps1` must behave the same; `tests/install.bats` runs against both.

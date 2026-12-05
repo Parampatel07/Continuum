@@ -16,3 +16,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   `CONTINUUM_DISABLE=1`; push retry; never prompts for credentials.
 - PowerShell hooks (`sync-start.ps1`, `sync-end.ps1`) with the same behaviour, for Windows PowerShell 5.1 and 7.
 - 54 tests, run against bash (Linux, macOS 3.2, Windows Git Bash) and PowerShell (5.1, 7).
+- Installers (M2): `install.sh` and `install.ps1`, one command, idempotent, never prompt, never commit or push,
+  never overwrite user content. Merge hooks into an existing `settings.json`, upgrade the original kit's hooks
+  without duplicates, `--dry-run`, `--update`, `--force`, `--uninstall`, `--no-docs`, `--docs-dir`, `--shell`,
+  `--version` / `CONTINUUM_VERSION`. 23 installer tests; CI also runs the real `curl | bash` and `irm | iex`.
