@@ -28,10 +28,15 @@ jobs:
       - name: Install bats and jq
         run: |
           if [ "$RUNNER_OS" = "macOS" ]; then brew install bats-core jq; else sudo apt-get update -q && sudo apt-get install -y -q bats jq; fi
+          # jq is only used by the tests to check the hooks' JSON output; the hooks don't need it.
       - name: Configure git identity for tests
         run: |
           git config --global user.name "continuum-ci"
           git config --global user.email "ci@example.invalid"
           git config --global init.defaultBranch main
       - name: Run tests
-        run: bats tests
+        run: |
+          # On macOS run the hooks with the system bash 3.2, the oldest bash we support.
+          if [ "$RUNNER_OS" = "macOS" ]; then export HOOK_BASH=/bin/bash; fi
+          "${HOOK_BASH:-bash}" --version | head -1
+          bats tests

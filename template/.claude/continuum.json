@@ -1,0 +1,12 @@
+{
+  "version": "0.1.0-dev",
+  "shell": "bash",
+  "remote": "origin",
+  "docsDir": "docs",
+  "progressMaxLines": 40,
+  "blockOnStop": true,
+  "autoCommit": true,
+  "autoPush": true,
+  "protectedBranches": ["main", "master"],
+  "extraSecretPatterns": []
+}
