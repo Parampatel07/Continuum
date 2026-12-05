@@ -3,7 +3,7 @@
 > Goal: turn the private "device sync kit" (laptop ⇄ phone ⇄ cloud Claude Code sessions, with git as the
 > only shared memory) into an open-source tool anyone can add to **any project with one command**.
 
-**Status:** Plan, decisions 0001–0004 accepted · **Date:** 2026-12-05 · **Repo:** `parampatel07/continuum`
+**Status:** Plan, decisions 0001–0005 accepted · **Date:** 2026-12-05 · **Repo:** `parampatel07/continuum`
 
 ---
 
@@ -92,7 +92,7 @@ The kit works for you; strangers will hit edge cases. Fix these first:
 ```
 continuum/
 ├── README.md                 # pitch, 30-second GIF, one-command install, how it works
-├── LICENSE                   # MIT
+├── LICENSE                   # MIT (added)
 ├── install.sh                # the one-command installer (macOS/Linux/Git Bash)
 ├── install.ps1               # the one-command installer (Windows PowerShell)
 ├── template/                 # exact files copied into user projects
@@ -167,6 +167,6 @@ Decided (see [docs/decisions/](docs/decisions/README.md)):
 - [0002](docs/decisions/0002-auto-commit-default-no-push-to-main.md) Auto-commit on by default; no auto-push to `main`/`master`.
 - [0003](docs/decisions/0003-plugin-in-v1-1.md) Plugin ships in v1.1.
 - [0004](docs/decisions/0004-powershell-support.md) PowerShell version too.
+- [0005](docs/decisions/0005-mit-license.md) License: MIT.
 
-Still open:
-1. **License:** MIT (recommended) or Apache-2.0.
+Still open: none. Next step: start M0.
