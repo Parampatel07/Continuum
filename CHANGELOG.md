@@ -20,3 +20,6 @@ versions follow [Semantic Versioning](https://semver.org/).
   never overwrite user content. Merge hooks into an existing `settings.json`, upgrade the original kit's hooks
   without duplicates, `--dry-run`, `--update`, `--force`, `--uninstall`, `--no-docs`, `--docs-dir`, `--shell`,
   `--version` / `CONTINUUM_VERSION`. 23 installer tests; CI also runs the real `curl | bash` and `irm | iex`.
+- `/sync-status` command (read-only sync report).
+- Installers add `.claude/hooks/*.sh text eol=lf` to `.gitattributes` so Windows checkouts can't break the hooks.
+- User docs: how it works, configuration, troubleshooting, Windows, teams, upgrading, FAQ.
