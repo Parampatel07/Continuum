@@ -409,7 +409,7 @@ function Invoke-ContinuumInstall {
             }
             if (-not $DryRun) {
                 foreach ($d in '.claude/hooks', '.claude/commands') {
-                    if ((Test-Path -LiteralPath $d) -and -not (Get-ChildItem -LiteralPath $d -Force)) { Remove-Item -LiteralPath $d }
+                    if ((Test-Path -LiteralPath $d) -and -not (Get-ChildItem -LiteralPath $d -Force)) { Remove-Item -LiteralPath $d -Force }
                 }
             }
             Set-Settings 'uninstall'
@@ -423,7 +423,7 @@ function Invoke-ContinuumInstall {
                 }
                 Write-Report 'removed' 'CLAUDE.md block'
             }
-            if (-not $DryRun -and (Test-Path -LiteralPath '.claude') -and -not (Get-ChildItem -LiteralPath '.claude' -Force)) { Remove-Item -LiteralPath '.claude' }
+            if (-not $DryRun -and (Test-Path -LiteralPath '.claude') -and -not (Get-ChildItem -LiteralPath '.claude' -Force)) { Remove-Item -LiteralPath '.claude' -Force }
             Write-Output ''
             Write-Output "Kept: PROGRESS.md, $($script:Docs)/ and .gitignore lines (your content). Delete them by hand if you want."
             if ($script:Changes -gt 0 -and -not $DryRun) { Write-Output 'Next: review with git status, then commit.' }
