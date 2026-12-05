@@ -23,7 +23,7 @@ Usage: install.sh [options]
   --no-docs          Don't create PROGRESS.md and the docs/ files (engine only)
   --docs-dir <dir>   Folder for logs and decisions (default: docs)
   --shell <name>     Hook runner: bash (default, works everywhere incl. cloud) or powershell
-  --version <ref>    Install a tag or branch (default: main)
+  --version <ref>    Install a tag, branch or commit (default: main, or $CONTINUUM_VERSION)
   --source <dir>     Install from a local copy of the Continuum repo (for development)
   -h, --help         Show this help
 EOF
@@ -31,7 +31,7 @@ EOF
 
 # ---------- arguments ----------
 DRY=false UPDATE=false FORCE=false UNINSTALL=false NO_DOCS=false
-DOCS_DIR="" SHELL_KIND="" REF="main" SOURCE=""
+DOCS_DIR="" SHELL_KIND="" REF="${CONTINUUM_VERSION:-main}" SOURCE=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --dry-run) DRY=true ;;

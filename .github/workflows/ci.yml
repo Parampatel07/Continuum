@@ -72,3 +72,54 @@ jobs:
           git --version
       - name: Run tests
         run: bats tests
+
+  # The real one-command installs, downloading this commit from GitHub (needs the repo to be public).
+  one-command-install:
+    name: one-command install (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "curl | bash", os: ubuntu-latest, kind: bash }
+          - { name: "curl | bash, macos", os: macos-latest, kind: bash }
+          - { name: "irm | iex, windows powershell", os: windows-latest, kind: powershell }
+          - { name: "irm | iex, pwsh", os: ubuntu-latest, kind: pwsh }
+    runs-on: ${{ matrix.os }}
+    env:
+      CONTINUUM_REPO: ${{ github.repository }}
+      CONTINUUM_VERSION: ${{ github.sha }}
+      URL_BASE: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}
+    steps:
+      - name: Make an empty project repo
+        shell: bash
+        run: |
+          git config --global user.name ci && git config --global user.email ci@example.invalid
+          git init -q "$RUNNER_TEMP/project"
+          git -C "$RUNNER_TEMP/project" remote add origin https://example.invalid/project.git
+      - name: Install with curl | bash
+        if: matrix.kind == 'bash'
+        shell: bash
+        working-directory: ${{ runner.temp }}/project
+        run: curl -fsSL "$URL_BASE/install.sh" | bash
+      - name: Install with irm | iex (Windows PowerShell)
+        if: matrix.kind == 'powershell'
+        shell: powershell
+        working-directory: ${{ runner.temp }}/project
+        run: irm "$env:URL_BASE/install.ps1" | iex
+      - name: Install with irm | iex (pwsh)
+        if: matrix.kind == 'pwsh'
+        shell: pwsh
+        working-directory: ${{ runner.temp }}/project
+        run: irm "$env:URL_BASE/install.ps1" | iex
+      - name: Check the result
+        shell: bash
+        working-directory: ${{ runner.temp }}/project
+        run: |
+          for f in .claude/hooks/sync-start.sh .claude/hooks/sync-end.sh .claude/hooks/continuum-lib.sh \
+                   .claude/hooks/sync-end.ps1 .claude/commands/handoff.md .claude/continuum.json \
+                   .claude/settings.json CLAUDE.md PROGRESS.md docs/log/README.md .gitignore; do
+            test -f "$f" || { echo "missing $f"; exit 1; }
+          done
+          grep -q 'sync-end.sh' .claude/settings.json
+          echo '{}' | CLAUDE_PROJECT_DIR="$PWD" bash .claude/hooks/sync-end.sh | grep -q '"decision": "block"'
+          echo "OK: installed and the Stop hook answers"

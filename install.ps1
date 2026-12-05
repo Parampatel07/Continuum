@@ -3,6 +3,7 @@
 #
 #   irm https://raw.githubusercontent.com/parampatel07/continuum/main/install.ps1 | iex
 #   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/parampatel07/continuum/main/install.ps1))) -DryRun
+#   $env:CONTINUUM_VERSION = 'v1.0.0'; irm .../install.ps1 | iex       # pin a version
 #
 # It never commits, never pushes, never needs admin rights, and never overwrites your own files
 # (PROGRESS.md, docs/, your CLAUDE.md text, your other settings). Use -Help for options.
@@ -15,7 +16,7 @@ param(
     [switch]$Yes,          # accepted for compatibility; the installer never prompts
     [string]$DocsDir = '',
     [string]$Shell = '',
-    [string]$Version = 'main',
+    [string]$Version = '',
     [string]$Source = '',
     [switch]$Help
 )
@@ -44,7 +45,7 @@ Continuum installer (PowerShell)
   -NoDocs          Don't create PROGRESS.md and the docs files (engine only)
   -DocsDir <dir>   Folder for logs and decisions (default: docs)
   -Shell <name>    Hook runner: bash (default, works everywhere incl. cloud) or powershell
-  -Version <ref>   Install a tag or branch (default: main)
+  -Version <ref>   Install a tag, branch or commit (default: main, or $env:CONTINUUM_VERSION)
   -Source <dir>    Install from a local copy of the Continuum repo (for development)
   -Help            Show this help
 '@ | Write-Output
@@ -355,6 +356,9 @@ function Install-Config {
 
 function Invoke-ContinuumInstall {
     if ($Help) { Show-Usage; return }
+    # irm | iex can't pass parameters, so the version can also come from the environment.
+    if (-not $Version) { $Version = $env:CONTINUUM_VERSION }
+    if (-not $Version) { $Version = 'main' }
     if ($Shell -and 'bash', 'powershell' -notcontains $Shell) { throw 'continuum: -Shell must be bash or powershell' }
     if ($DocsDir) {
         if ($DocsDir -notmatch '^[A-Za-z0-9._/-]+$' -or $DocsDir.StartsWith('/') -or $DocsDir.Contains('..')) {
