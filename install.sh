@@ -134,9 +134,10 @@ else
   echo "Continuum: working in $TARGET"
 fi
 
-# Template text with the docs folder applied.
+# Template text with the docs folder applied, always with LF line endings
+# (git on Windows may check the template out with CRLF).
 render() {
-  if [ "$DOCS_DIR" = docs ]; then cat "$1"; else sed "s#docs/#$DOCS_DIR/#g" "$1"; fi
+  if [ "$DOCS_DIR" = docs ]; then tr -d '\r' < "$1"; else tr -d '\r' < "$1" | sed "s#docs/#$DOCS_DIR/#g"; fi
 }
 
 # ---------- hooks in settings.json ----------
@@ -431,9 +432,9 @@ install_config() {
     else report unchanged "$CONFIG"; fi
     return
   fi
-  sed -E -e "s#(\"docsDir\"[[:space:]]*:[[:space:]]*\")[^\"]*\"#\\1$DOCS_DIR\"#" \
+  tr -d '\r' < "$T/$CONFIG" | sed -E -e "s#(\"docsDir\"[[:space:]]*:[[:space:]]*\")[^\"]*\"#\\1$DOCS_DIR\"#" \
          -e "s#(\"shell\"[[:space:]]*:[[:space:]]*\")[^\"]*\"#\\1$SHELL_KIND\"#" \
-         "$T/$CONFIG" | write_file "$CONFIG"
+         | write_file "$CONFIG"
   report created "$CONFIG"
 }
 

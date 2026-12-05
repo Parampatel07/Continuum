@@ -76,9 +76,10 @@ function Write-Report([string]$action, [string]$path, [string]$note = '') {
     if ('created', 'updated', 'removed', 'added' -contains $action) { $script:Changes++ }
 }
 
-function Get-LF([string]$text) {
+# Untyped on purpose: a [string] parameter would turn $null (missing file) into ''.
+function Get-LF($text) {
     if ($null -eq $text) { return $null }
-    return $text.Replace("`r`n", "`n")
+    return ([string]$text).Replace("`r`n", "`n")
 }
 
 # Template text with the docs folder applied.
