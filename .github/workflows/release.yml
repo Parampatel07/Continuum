@@ -1,0 +1,51 @@
+name: Release
+
+# Run by hand: Actions → Release → Run workflow, on main, with the version (e.g. 1.0.0).
+# Checks the version against template/.claude/continuum.json and CHANGELOG.md, then creates
+# the tag v<version> and a GitHub Release with that CHANGELOG section as notes.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, without the v (e.g. 1.0.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          grep -q "\"version\": \"$VERSION\"" template/.claude/continuum.json \
+            || { echo "template/.claude/continuum.json is not at $VERSION"; exit 1; }
+          grep -q "^## \[$VERSION\]" CHANGELOG.md || { echo "CHANGELOG.md has no [$VERSION] section"; exit 1; }
+          if git ls-remote --exit-code --tags origin "v$VERSION" >/dev/null; then echo "tag v$VERSION exists"; exit 1; fi
+      - name: Release notes from CHANGELOG.md
+        env:
+          VERSION: ${{ inputs.version }}
+          REPO: ${{ github.repository }}
+        run: |
+          {
+            echo "![Demo](https://raw.githubusercontent.com/$REPO/v$VERSION/docs/assets/demo.gif)"
+            echo
+            awk -v v="## [$VERSION]" 'index($0, v) == 1 { on = 1; next } on && /^## \[/ { exit } on && /^\[.*\]: / { exit } on { print }' CHANGELOG.md
+            echo "## Install"
+            echo '```bash'
+            echo "curl -fsSL https://raw.githubusercontent.com/$REPO/v$VERSION/install.sh | bash -s -- --version v$VERSION"
+            echo '```'
+            echo '```powershell'
+            echo "\$env:CONTINUUM_VERSION = 'v$VERSION'; irm https://raw.githubusercontent.com/$REPO/v$VERSION/install.ps1 | iex"
+            echo '```'
+          } > notes.md
+          cat notes.md
+      - name: Create tag and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Continuum v$VERSION" --notes-file notes.md

@@ -28,5 +28,10 @@ bats tests
 - Hooks must never lose user work: no force-push, no reset, no merge of diverged branches.
 - Keep files short and plain. Update `CHANGELOG.md` under **Unreleased**.
 
+## Releasing (maintainers)
+1. Set the new version in `template/.claude/continuum.json` and `docs/configuration.md`.
+2. Move the **Unreleased** notes in `CHANGELOG.md` under a new `## [x.y.z] - date` heading.
+3. Merge to `main`, wait for CI, then run **Actions → Release → Run workflow** with `x.y.z`.
+
 ## License
 By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE).
