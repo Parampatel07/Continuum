@@ -10,6 +10,7 @@ ENGINE=".claude/hooks/continuum-lib.sh .claude/hooks/sync-start.sh .claude/hooks
 @test "install: fresh repo gets every file" {
   make_empty_repo
   run_install
+  echo "$output"
   [ "$status" -eq 0 ]
   for f in $ENGINE .claude/continuum.json .claude/settings.json CLAUDE.md PROGRESS.md \
            docs/README.md docs/open-questions.md docs/decisions/README.md docs/decisions/TEMPLATE.md \
@@ -38,6 +39,8 @@ ENGINE=".claude/hooks/continuum-lib.sh .claude/hooks/sync-start.sh .claude/hooks
   run_install
   before=$(snapshot)
   run_install
+  echo "$output"
+  diff <(echo "$before") <(snapshot) || true
   [ "$status" -eq 0 ]
   echo "$output" | grep -q "Nothing changed"
   [ "$(snapshot)" = "$before" ]
@@ -255,6 +258,8 @@ JSON
   [ "$(count_hooks Stop sync-end.sh)" = 1 ]
   before=$(snapshot)
   CONTINUUM_JSON_TOOL=perl run_install
+  echo "$output"
+  diff <(echo "$before") <(snapshot) || true
   [ "$(snapshot)" = "$before" ]
   CONTINUUM_JSON_TOOL=perl run_install --uninstall
   jqr -e '. == {"model": "x", "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "echo mine"}]}]}}' "$WORK/.claude/settings.json"
