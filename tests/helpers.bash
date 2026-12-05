@@ -92,9 +92,15 @@ run_end_fallback() {
 }
 
 # Read a field from the hook's JSON output (fails the test if output is not valid JSON).
+# jq for tests: jq on Windows prints CRLF line endings, so drop the CRs.
+jqr() {
+  jq "$@" | tr -d '\r'
+  return "${PIPESTATUS[0]}"
+}
+
 # shellcheck disable=SC2154  # $output is set by bats `run`
 jfield() {
-  printf '%s' "$output" | jq -er "$1"
+  printf '%s' "$output" | jqr -er "$1"
 }
 
 remote_log() {

@@ -12,12 +12,12 @@ setup() {
 @test "json escape produces valid JSON for quotes, backslashes, newlines and tabs" {
   s=$'say "hi" \\ path\\to\nnew line\tand tab'
   out=$(printf '{"m": "%s"}' "$(continuum_json_escape "$s")")
-  [ "$(printf '%s' "$out" | jq -r .m)" = "$s" ]
+  [ "$(printf '%s' "$out" | jqr -r .m)" = "$s" ]
 }
 
 @test "json escape drops other control characters" {
   out=$(printf '{"m": "%s"}' "$(continuum_json_escape $'a\001b')")
-  [ "$(printf '%s' "$out" | jq -r .m)" = "ab" ]
+  [ "$(printf '%s' "$out" | jqr -r .m)" = "ab" ]
 }
 
 @test "emit_start and emit_block print valid JSON" {
